@@ -1,0 +1,497 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Christmas Portal 🎄</title>
+<style>
+:root {
+  --red:#a71928; --green:#124b35; --gold:#f5cf75;
+  --cream:#fff8e9; --dark:#102b25;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0; font-family:Georgia,serif; color:var(--dark);
+  background:linear-gradient(145deg,#092d26,#176044,#092d26);
+  min-height:100vh;
+}
+button {
+  border:0; border-radius:30px; padding:13px 22px;
+  background:var(--gold); color:#342313; font-weight:bold;
+  font-size:15px; cursor:pointer; margin:5px;
+  transition:.2s;
+}
+button:hover { transform:translateY(-2px); filter:brightness(1.06); }
+button:disabled { opacity:.45; cursor:not-allowed; }
+header {
+  padding:17px 12px; text-align:center; color:white;
+  background:#071e19; border-bottom:2px solid var(--gold);
+}
+header h1 { margin:3px; color:var(--gold); font-size:clamp(25px,5vw,42px); }
+nav { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; padding:12px; }
+nav button { background:#f9e8bd; font-size:14px; padding:10px 15px; }
+main { max-width:1050px; margin:auto; padding:18px; }
+.page { display:none; text-align:center; color:white; animation:fade .4s; }
+.page.active { display:block; }
+@keyframes fade { from{opacity:0;transform:translateY(8px)} to{opacity:1;transform:none} }
+h2 { color:var(--gold); font-size:clamp(27px,5vw,38px); }
+p { line-height:1.6; }
+.panel {
+  background:var(--cream); color:var(--dark); border-radius:22px;
+  padding:22px; margin:16px auto; max-width:750px;
+  box-shadow:0 10px 30px #0005;
+}
+.hero {
+  padding:45px 15px; border:2px solid var(--gold);
+  border-radius:28px; margin:15px auto;
+  background:radial-gradient(ellipse,#236d4b,#092d26 70%);
+}
+.hero h2 { font-size:clamp(35px,8vw,65px); margin:10px; }
+.hero .big { font-size:75px; }
+.small { font-size:13px; opacity:.8; }
+.card-grid {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px; margin-top:20px;
+}
+.product {
+  background:var(--cream); color:var(--dark); border-radius:18px;
+  padding:18px; box-shadow:0 5px 15px #0003;
+}
+.product .emoji { font-size:55px; }
+.product h3 { margin:8px; }
+.price { color:var(--green); font-weight:bold; font-size:19px; }
+#presentArtwork {
+  display:none; max-width:550px; margin:20px auto; padding:30px;
+  border:2px solid var(--gold); border-radius:25px;
+  background:radial-gradient(circle,#fff2c9,#a71928 75%);
+  color:#321b12;
+}
+#presentArtwork .gift { font-size:100px; }
+#portal {
+  text-align:center;
+}
+#northPole360 {
+  position:relative; width:min(100%,850px); height:450px;
+  margin:20px auto; overflow:hidden; border-radius:50%;
+  border:8px solid var(--gold); box-shadow:0 0 35px #f5cf7590;
+  background:#061d37; cursor:grab; touch-action:pan-y;
+}
+#northPole360:active { cursor:grabbing; }
+#panorama {
+  position:absolute; inset:0 auto 0 0; width:200%; height:100%;
+  overflow:hidden; background:linear-gradient(#071d45 0%,#345e8c 55%,#e2d5c0 100%);
+  will-change:transform;
+}
+.stars { position:absolute; inset:20px 0 auto; color:#fff3bf; font-size:24px; letter-spacing:28px; white-space:nowrap; }
+.aurora {
+  position:absolute; top:50px; left:5%; width:90%; height:120px;
+  background:linear-gradient(100deg,transparent,#43d7a455,#b5e6a655,transparent);
+  filter:blur(20px); transform:rotate(-7deg);
+}
+.mountainRange {
+  position:absolute; bottom:110px; left:0; width:100%; height:170px;
+  background:#d9e8ec; clip-path:polygon(0 100%,0 70%,12% 25%,21% 65%,33% 10%,47% 72%,59% 20%,72% 75%,85% 30%,100% 65%,100% 100%);
+}
+.mountainRange:after {
+  content:""; position:absolute; inset:0;
+  background:#7794a5; clip-path:polygon(0 100%,0 78%,12% 25%,21% 65%,33% 10%,47% 72%,59% 20%,72% 75%,85% 30%,100% 65%,100% 100%);
+  opacity:.45; transform:translateX(45px);
+}
+.village {
+  position:absolute; bottom:70px; left:0; width:100%;
+  font-size:55px; white-space:nowrap; letter-spacing:10px;
+  text-shadow:0 3px 5px #183;
+}
+.snowGround {
+  position:absolute; bottom:0; height:90px; width:100%;
+  background:linear-gradient(#fff,#b8d8e8);
+}
+.sleighScene {
+  position:absolute; bottom:85px; left:48%; font-size:45px;
+}
+.santaScene {
+  position:absolute; bottom:55px; left:62%; font-size:95px;
+  filter:drop-shadow(0 5px 4px #3338); text-align:center;
+}
+.santaScene div {
+  font:bold 16px Georgia; color:#fff; background:#a71928;
+  border:2px solid var(--gold); border-radius:15px;
+  padding:8px; white-space:nowrap;
+}
+.portalControls {
+  position:absolute; bottom:15px; left:0; right:0;
+  color:white; font:bold 13px sans-serif; text-shadow:0 2px 4px #000;
+  pointer-events:none;
+}
+.game-box {
+  background:#f8f0dc; color:#16372a; border-radius:20px;
+  padding:20px; margin:15px auto; max-width:700px;
+}
+.game-stage {
+  background:linear-gradient(#193b67,#8ab5c9 65%,#fff);
+  border-radius:16px; min-height:230px; position:relative;
+  overflow:hidden; padding:15px;
+}
+.house-row { display:flex; justify-content:space-around; align-items:end; margin-top:65px; }
+.house { font-size:55px; }
+#sleigh { font-size:48px; position:absolute; top:12px; left:10%; transition:left .3s; }
+#wrapGift { font-size:85px; margin:15px; }
+.swatch { width:42px; height:42px; border-radius:50%; padding:0; border:3px solid white; }
+#basketItems { text-align:left; }
+footer { text-align:center; color:#e9e0c8; padding:25px; font-size:13px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>🎄 THE CHRISTMAS PORTAL 🎄</h1>
+  <div>✨ A little doorway to Christmas magic ✨</div>
+</header>
+
+<nav>
+  <button onclick="showPage('home')">🏠 Home</button>
+  <button onclick="showPage('shop')">🎁 Present Shop</button>
+  <button onclick="showPage('portal')">🌀 North Pole Portal</button>
+  <button onclick="showPage('sleighGame')">🛷 Sleigh Game</button>
+  <button onclick="showPage('wrappingGame')">🎀 Wrapping Game</button>
+  <button onclick="showPage('basket')">🛒 Basket (<span id="basketCount">0</span>)</button>
+</nav>
+
+<main>
+  <section id="home" class="page active">
+    <div class="hero">
+      <div class="big">🎅🏻</div>
+      <h2>Welcome to Christmas!</h2>
+      <p>Your magical Christmas adventure starts here.</p>
+      <button onclick="showPage('shop')">🎁 Visit the Present Shop</button>
+      <button onclick="showPage('portal')">✨ Enter the North Pole</button>
+    </div>
+    <div class="panel">
+      <h2>What's waiting for you?</h2>
+      <div class="card-grid">
+        <div class="product"><div class="emoji">🎁</div><h3>Present Mode</h3><p>Discover a special Christmas present.</p></div>
+        <div class="product"><div class="emoji">🌀</div><h3>Portal Mode</h3><p>Look around the snowy North Pole.</p></div>
+        <div class="product"><div class="emoji">🛷</div><h3>Santa's Sleigh</h3><p>Help Santa deliver his presents.</p></div>
+        <div class="product"><div class="emoji">🎀</div><h3>Elf Workshop</h3><p>Design and wrap a Christmas gift.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="shop" class="page">
+    <h2>🎁 The Christmas Present Shop</h2>
+    <p>Choose a little Christmas magic to add to your basket.</p>
+    <div class="card-grid">
+      <div class="product">
+        <div class="emoji">⭐</div><h3>Christmas Star</h3>
+        <p>A little sparkle for your Christmas.</p><div class="price">£2.00</div>
+        <button onclick="addToBasket('Christmas Star',2)">Add to basket</button>
+      </div>
+      <div class="product">
+        <div class="emoji">🧸</div><h3>Festive Teddy</h3>
+        <p>A cuddly festive friend.</p><div class="price">£4.00</div>
+        <button onclick="addToBasket('Festive Teddy',4)">Add to basket</button>
+      </div>
+      <div class="product">
+        <div class="emoji">🍪</div><h3>Santa's Cookies</h3>
+        <p>A pretend packet of North Pole cookies.</p><div class="price">£1.50</div>
+        <button onclick="addToBasket('Santa Cookies',1.5)">Add to basket</button>
+      </div>
+    </div>
+    <div class="panel">
+      <h2>✨ The Exclusive Present ✨</h2>
+      <div style="font-size:85px">🎁</div>
+      <h3>Santa's Secret Portal Present</h3>
+      <p>A special present that unlocks the North Pole experience.</p>
+      <div class="price">£0.00 — FREE!</div>
+      <button onclick="openPresent()">🎁 Open your exclusive present</button>
+      <div id="presentArtwork">
+        <div class="gift">🎁</div>
+        <h2 style="color:#8d1725">A GIFT FROM SANTA!</h2>
+        <p>Your present contains a magical invitation to the North Pole.</p>
+        <button onclick="showPage('portal')">🌀 Enter the Portal</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="portal" class="page">
+    <h2>🌀 The North Pole Portal</h2>
+    <p>Santa is waiting for you! Drag the scene left and right to look around.</p>
+    <div id="northPole360">
+      <div id="panorama">
+        <div class="aurora"></div>
+        <div class="stars">✦　✧　✦　✧　✦　✧　✦　✧　✦</div>
+        <div class="mountainRange"></div>
+        <div class="village">🏠　🎄　🏡　🎄　🏠　🎄　🏡　🎄　🏠</div>
+        <div class="snowGround"></div>
+        <div class="sleighScene">🦌🛷🦌</div>
+        <div class="santaScene">🎅
+          <div>HO HO HO! COME INSIDE!</div>
+        </div>
+      </div>
+      <div class="portalControls">↔ DRAG TO LOOK AROUND ↔</div>
+    </div>
+    <p id="viewStatus">You're looking at the North Pole. Move the scene to explore!</p>
+    <button onclick="enablePhoneMovement()">📱 Enable phone movement</button>
+    <button onclick="showWelcome()">✨ Explore the North Pole</button>
+    <div class="panel" id="northPoleWelcome" style="display:none">
+      <h2>🎅 Welcome to my home!</h2>
+      <p>Ho ho ho! It's lovely to see you. The elves have been busy preparing for Christmas!</p>
+      <p>Why not visit the workshop or help me deliver presents?</p>
+      <button onclick="showPage('wrappingGame')">🎀 Visit the Elf Workshop</button>
+      <button onclick="showPage('sleighGame')">🛷 Help Santa</button>
+    </div>
+  </section>
+
+  <section id="sleighGame" class="page">
+    <h2>🛷 Santa's Sleigh Adventure</h2>
+    <p>Santa needs your help delivering presents to the houses!</p>
+    <div class="game-box">
+      <h3 id="sleighMessage">Ho ho ho! Ready to deliver some presents?</h3>
+      <div class="game-stage">
+        <div id="sleigh">🦌🛷</div>
+        <div class="house-row">
+          <span class="house">🏠</span><span class="house">🏡</span>
+          <span class="house">🏠</span><span class="house">🏡</span>
+        </div>
+      </div>
+      <p>Deliveries: <strong id="deliveryScore">0</strong> / 5</p>
+      <button id="dropButton" onclick="dropPresent()">🎁 Drop a present!</button>
+      <button onclick="resetSleigh()">↻ Restart game</button>
+      <p class="small">Watch out! Sometimes Santa needs to make an emergency landing.</p>
+    </div>
+  </section>
+
+  <section id="wrappingGame" class="page">
+    <h2>🎀 The Elf Wrapping Workshop</h2>
+    <p>The elves need your help! Choose your wrapping paper and ribbon.</p>
+    <div class="game-box">
+      <h3>Your present</h3>
+      <div id="wrapGift">🎁</div>
+      <p>Choose wrapping paper:</p>
+      <button class="swatch" style="background:#c92336" aria-label="Red paper" onclick="choosePaper('#c92336')"></button>
+      <button class="swatch" style="background:#18834d" aria-label="Green paper" onclick="choosePaper('#18834d')"></button>
+      <button class="swatch" style="background:#2777bb" aria-label="Blue paper" onclick="choosePaper('#2777bb')"></button>
+      <button class="swatch" style="background:#e6b83e" aria-label="Gold paper" onclick="choosePaper('#e6b83e')"></button>
+      <p>Choose a ribbon:</p>
+      <button onclick="chooseRibbon('🎀')">🎀 Pink bow</button>
+      <button onclick="chooseRibbon('🌟')">🌟 Star</button>
+      <button onclick="chooseRibbon('❄️')">❄️ Snowflake</button>
+      <br>
+      <button onclick="finishWrapping()">✨ Finish wrapping!</button>
+      <h3 id="wrapMessage">Your gift is waiting to be wrapped!</h3>
+    </div>
+  </section>
+
+  <section id="basket" class="page">
+    <h2>🛒 Your Basket</h2>
+    <div class="panel">
+      <div id="basketItems">Your basket is empty.</div>
+      <h3>Total: <span id="basketTotal">£0.00</span></h3>
+      <button onclick="showPage('shop')">Continue shopping</button>
+      <button onclick="checkout()">Continue to demo checkout</button>
+      <div id="checkoutArea" style="display:none">
+        <hr>
+        <h2 style="color:#a71928">🎄 Demo Checkout</h2>
+        <p>This is a pretend checkout for the Christmas Portal. No payment is taken and no card or bank details should be entered.</p>
+        <p id="checkoutSummary"></p>
+        <button onclick="finishDemoOrder()">✨ Complete pretend order</button>
+      </div>
+      <p id="orderMessage"></p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Made with Christmas magic ✨<br>
+  The Christmas Portal — a festive demo website. No real payments are processed.
+</footer>
+
+<script>
+let basket = [];
+let deliveryScore = 0;
+let paperColour = "#c92336";
+let ribbon = "🎀";
+let panoramaOffset = 0;
+
+function showPage(id) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  const page = document.getElementById(id);
+  if (page) page.classList.add("active");
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+function openPresent() {
+  document.getElementById("presentArtwork").style.display = "block";
+  document.getElementById("presentArtwork").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function showWelcome() {
+  document.getElementById("northPoleWelcome").style.display = "block";
+  document.getElementById("northPoleWelcome").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+function addToBasket(name,price) {
+  basket.push({name,price});
+  updateBasket();
+  alert(name + " added to your basket!");
+}
+
+function updateBasket() {
+  document.getElementById("basketCount").textContent = basket.length;
+  const items = document.getElementById("basketItems");
+  if (!basket.length) {
+    items.textContent = "Your basket is empty.";
+  } else {
+    items.innerHTML = basket.map((item,i) =>
+      `<p>${escapeHTML(item.name)} — £${item.price.toFixed(2)}
+      <button onclick="removeItem(${i})">Remove</button></p>`
+    ).join("");
+  }
+  const total = basket.reduce((sum,item)=>sum+item.price,0);
+  document.getElementById("basketTotal").textContent = "£" + total.toFixed(2);
+}
+
+function escapeHTML(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[c]);
+}
+
+function removeItem(index) {
+  basket.splice(index,1);
+  updateBasket();
+}
+
+function checkout() {
+  if (!basket.length) {
+    alert("Your basket is empty! Visit the shop first.");
+    return;
+  }
+  const total = basket.reduce((sum,item)=>sum+item.price,0);
+  document.getElementById("checkoutSummary").textContent =
+    "Your pretend order total is £" + total.toFixed(2) + ".";
+  document.getElementById("checkoutArea").style.display = "block";
+}
+
+function finishDemoOrder() {
+  document.getElementById("orderMessage").textContent =
+    "🎅 Ho ho ho! Your pretend order is complete. Merry Christmas!";
+  basket = [];
+  updateBasket();
+  document.getElementById("checkoutArea").style.display = "none";
+}
+
+function resetSleigh() {
+  deliveryScore = 0;
+  document.getElementById("deliveryScore").textContent = "0";
+  document.getElementById("sleighMessage").textContent =
+    "Ho ho ho! Ready to deliver some presents?";
+  document.getElementById("dropButton").disabled = false;
+  document.getElementById("sleigh").style.left = "10%";
+}
+
+function dropPresent() {
+  if (deliveryScore >= 5) return;
+  if (Math.random() < 0.18) {
+    document.getElementById("sleighMessage").textContent =
+      "🚨 Oh no! A snowstorm! Santa has made an emergency landing. Try again!";
+    document.getElementById("sleigh").style.left = "42%";
+    document.getElementById("dropButton").disabled = true;
+    setTimeout(() => {
+      document.getElementById("sleighMessage").textContent =
+        "Santa is ready to fly again!";
+      document.getElementById("dropButton").disabled = false;
+    },1800);
+    return;
+  }
+  deliveryScore++;
+  document.getElementById("deliveryScore").textContent = deliveryScore;
+  document.getElementById("sleigh").style.left = (10+deliveryScore*15)+"%";
+  if (deliveryScore === 5) {
+    document.getElementById("sleighMessage").textContent =
+      "🎉 You did it! All the presents have been delivered. Santa says thank you!";
+    document.getElementById("dropButton").disabled = true;
+  } else {
+    document.getElementById("sleighMessage").textContent =
+      "🎁 Great delivery! Find the next house!";
+  }
+}
+
+function choosePaper(colour) {
+  paperColour = colour;
+  updateGift();
+}
+function chooseRibbon(symbol) {
+  ribbon = symbol;
+  updateGift();
+}
+function updateGift() {
+  const gift = document.getElementById("wrapGift");
+  gift.style.color = paperColour;
+  gift.style.filter = "drop-shadow(0 3px 3px #5555)";
+  gift.textContent = "🎁 " + ribbon;
+}
+function finishWrapping() {
+  document.getElementById("wrapMessage").textContent =
+    "🎉 Amazing work, elf! Your present is beautifully wrapped!";
+  updateGift();
+}
+
+// Drag-to-look-around panoramic scene
+const portal = document.getElementById("northPole360");
+const panorama = document.getElementById("panorama");
+let dragging = false;
+let dragStartX = 0;
+let startingOffset = 0;
+
+function maxOffset() {
+  return Math.max(0, panorama.offsetWidth - portal.clientWidth);
+}
+function setPanoramaOffset(value) {
+  panoramaOffset = Math.max(0,Math.min(maxOffset(),value));
+  panorama.style.transform = `translateX(${-panoramaOffset}px)`;
+}
+portal.addEventListener("pointerdown", event => {
+  dragging = true;
+  dragStartX = event.clientX;
+  startingOffset = panoramaOffset;
+  portal.setPointerCapture(event.pointerId);
+});
+portal.addEventListener("pointermove", event => {
+  if (!dragging) return;
+  setPanoramaOffset(startingOffset + dragStartX - event.clientX);
+});
+portal.addEventListener("pointerup", () => dragging = false);
+portal.addEventListener("pointercancel", () => dragging = false);
+window.addEventListener("resize", () => setPanoramaOffset(panoramaOffset));
+
+async function enablePhoneMovement() {
+  const status = document.getElementById("viewStatus");
+  try {
+    if (typeof DeviceOrientationEvent === "undefined") {
+      status.textContent = "Phone movement is not supported on this device. You can still drag the scene!";
+      return;
+    }
+    if (typeof DeviceOrientationEvent.requestPermission === "function") {
+      const permission = await DeviceOrientationEvent.requestPermission();
+      if (permission !== "granted") {
+        status.textContent = "Motion permission was not granted. You can still drag the scene.";
+        return;
+      }
+    }
+    let firstAngle = null;
+    window.addEventListener("deviceorientation", event => {
+      if (event.alpha == null) return;
+      if (firstAngle === null) firstAngle = event.alpha;
+      const rotation = (event.alpha - firstAngle + 360) % 360;
+      setPanoramaOffset((rotation / 360) * maxOffset());
+    });
+    status.textContent = "Phone movement enabled! Turn your phone gently to look around.";
+  } catch (error) {
+    status.textContent = "Phone movement could not be enabled here. Try dragging the scene instead.";
+  }
+}
+</script>
+</body>
+</html>
